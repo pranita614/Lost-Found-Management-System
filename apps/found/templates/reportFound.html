@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% load static %}
+
+  <div class="container mt-5">
+    <h2 class="mb-4">Report a Lost Item</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="mb-3">
+          {% if field.name == 'item_name' %}
+            <label for="item_name" class="form-label">Item Name</label>
+            <input type="text" id="item_name" name="{{ field.name }}" class="form-control" placeholder="Enter item name" required />
+          {% elif field.name == 'foundAt' %}
+            <label for="foundAt" class="form-label">Found At</label>
+            <input type="text" id="foundAt" name="{{ field.name }}" class="form-control" placeholder="Enter location" required />
+          {% elif field.name == 'image' %}
+            <label for="image" class="form-label">Upload Image</label>
+            <input type="file" id="image" name="{{ field.name }}" class="form-control" required />
+          {% else %}
+            {{ field.label_tag }}
+            {{ field }}
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      {% if user.is_authenticated %}
+        <button type="submit" class="btn btn-primary">Submit</button>
+      {% else %}
+        <a href="{% url 'user_login' %}" class="btn btn-danger">Login to Submit</a>
+      {% endif %}
+    </form>
+  </div>
+
+{% endblock %}
