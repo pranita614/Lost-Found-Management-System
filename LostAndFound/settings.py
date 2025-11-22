@@ -136,7 +136,21 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 
 LOGOUT_REDIRECT_URL = 'login'
 
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'bborse360@gmail.com'
+EMAIL_HOST_PASSWORD = 'vttlgupckpinqnqj'
+
+# Email Verification Settings
+EMAIL_VERIFICATION_TIMEOUT = 24  # hours
+VERIFICATION_EMAIL_SUBJECT = 'Verify your email address'
+VERIFICATION_EMAIL_BODY = 'Please click the link below to verify your email address:'
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+WEBSITE_NAME = "Lost And Found"

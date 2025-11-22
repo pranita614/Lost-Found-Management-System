@@ -1,0 +1,20 @@
+{% autoescape off %}
+
+Dear {{ user_name }},  
+
+A claim has been raised for your registered item **{{ item_name }}**. Please review the details and take any necessary action.  
+
+Claim Details:  
+- Item Name: {{ item_name }}  
+- Raised By: {{ claimant_name }}  
+- Claimant Contact: {{ claimant_contact }}  
+- Date of Claim: {{ claim_date }}  
+
+Since you are the registered owner of this item, it is your responsibility to handle the claim. Please contact the claimant directly if needed to resolve the issue.  
+
+If you believe this claim is incorrect or fraudulent, kindly take appropriate steps to address it.  
+
+Best regards,  
+{{ website_name }} Support Team  
+
+{% endautoescape %}

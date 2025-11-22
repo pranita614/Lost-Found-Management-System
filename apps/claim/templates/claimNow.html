@@ -2,63 +2,167 @@
 {% load static %}
 
 {% block content %}
-  <div class="container d-flex justify-content-center mt-5">
-    <div>
-      <h1>Claim Your Found Item</h1>
-      <p class="text-center">Provide necessary details to claim your lost item.</p>
-    </div>
-  </div>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      <div class="card shadow-lg">
+        <div class="card-body p-4">
+          <div class="row">
+            <!-- Item Image Section -->
+            <div class="col-md-6 mb-4 mb-md-0">
+              <div class="position-relative">
+                <img src="{{ item.image.url }}" alt="{{ item.item_name }}" class="img-fluid rounded-3 w-100" style="height: 400px; object-fit: cover;">
+                
+                {% if item.user == request.user %}
+                <div class="position-absolute top-0 end-0 p-3">
+                  <form action="{% url 'Claim:claimNow' item.id %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" name="edit" class="btn btn-light btn-sm me-2" title="Edit Item">
+                      <i class="fa fa-edit"></i>
+                    </button>
+                    <button type="submit" name="delete" class="btn btn-light btn-sm" title="Delete Item" onclick="return confirm('Are you sure you want to delete this item?');">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+                {% endif %}
+              </div>
+            </div>
 
-  <!-- Claim Item Section -->
-  <section class="container py-5">
-    <div class="row justify-content-center align-items-center">
-      <div class="col-md-10 d-flex">
-        <div class="card claim-card p-3 flex-row w-100">
-          <img src="{{ item.image.url }}" alt="{{ item.name }}" class="img-fluid" style="min-width: 35rem; height: auto; border-radius: 10px;" />
-          <div class="card-body text-center w-100">
-            <div class="d-flex justify-content-end">
-              {% if item.user == request.user %}
+            <!-- Item Details and Claim Form -->
+            <div class="col-md-6">
+              <h2 class="mb-4">{{ item.item_name }}</h2>
               
-              <form action="#" method="POST">
+              <!-- Item Details -->
+              <div class="mb-4">
+                <h5 class="text-muted mb-3">Item Details</h5>
+                <p class="mb-2"><strong>Description:</strong> {{ item.item_description|default:"No description provided" }}</p>
+                <p class="mb-2"><strong>Found At:</strong> {{ item.foundAt }}</p>
+                <p class="mb-2"><strong>Found Date:</strong> {{ item.found_date }}</p>
+              </div>
+
+              <!-- Claim Form -->
+              {% if request.user != item.user %}
+              <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                 {% csrf_token %}
+                <h5 class="text-muted mb-3">Claim Information</h5>
+                
+                <div class="mb-3">
+                  <label for="fullName" class="form-label">Full Name</label>
+                  <input type="text" class="form-control" id="fullName" name="fullName" required>
+                  <div class="invalid-feedback">
+                    Please provide your full name.
+                  </div>
+                </div>
 
-                <button type="submit" value="{{item}}" name="edit" class="btn btn-outline-primary mx-1"><i class="fa fa-edit"></i></button>
-              
-                <button type="submit" value="{{ item.id }}" name="delete" class="btn btn-outline-primary mx-1"><i class="fa fa-trash"></i></button>
-              
+                <div class="mb-3">
+                  <label for="contact" class="form-label">Contact Number</label>
+                  <input type="tel" class="form-control" id="contact" name="contact" required>
+                  <div class="invalid-feedback">
+                    Please provide your contact number.
+                  </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                  <button type="submit" name="claim" class="btn btn-primary btn-lg">
+                    <i class="fa fa-check-circle me-2"></i>Submit Claim
+                  </button>
+                </div>
+              </form>
+              {% endif %}
+                
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+
+              {% if item.claim_raised and request.user == item.user %}
+              <form method="POST">
+                {% csrf_token %}
+                <div class="d-grid gap-2">
+                  <button type="submit" name="claimed" class="btn btn-danger btn-lg">
+                    <i class="fa fa-check-circle me-2"></i>Is Item Claimed?
+                  </button>
+                </div>
               </form>
               {% endif %}
             </div>
-            <h5 class="card-title">{{ item.name }}</h5>
-            <p class="card-text">{{ item.detail }}</p>
-            <form method="POST" enctype="multipart/form-data">
-              {% csrf_token %}
-              <div class="mb-3">
-                <label for="fullName" class="form-label">Full Name</label>
-                <input type="text" class="form-control" id="fullName" name="fullName" required />
-              </div>
-              <div class="mb-3">
-                <label for="contact" class="form-label">Contact Number</label>
-                <input type="tel" class="form-control" id="contact" name="contact" required />
-              </div>
-              <div class="mb-3">
-                <label for="proof" class="form-label">Upload Proof (if any)</label>
-                <input type="file" class="form-control" id="proof" name="proof" />
-              </div>
-              <div class="container">
-                {% if messages %}
-                  {% for message in messages %}
-                    <p class="alert alert-danger">{{ message }}</p>
-                  {% endfor %}
-                {% endif %}
-              </div>
-              <button type="submit" class="btn btn-primary w-100">Submit Claim</button>
-            </form>
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<!-- Form Validation Script -->
+<script>
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms).forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      form.classList.add('was-validated')
+    }, false)
+  })
+})()
+</script>
+
+<style>
+.card {
+  border: none;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.card-body {
+  padding: 2rem;
+}
+
+.form-control {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dee2e6;
+}
+
+.form-control:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-light {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.btn-light:hover {
+  background-color: white;
+  transform: scale(1.1);
+}
+
+.alert {
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+</style>
 {% endblock %}

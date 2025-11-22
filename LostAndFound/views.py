@@ -21,7 +21,6 @@ def home(request):
     ]
     selected_image = random.choice(images)
     selected_image_url = static(selected_image)
-    print(selected_image)
     items = Item.objects.order_by('-id')[:3]
     return render(request, 'home.html',{"items":items,"selected_image":selected_image_url})
 
@@ -47,5 +46,4 @@ def search(request):
     return render(request,'foundLostItem.html',{'items':items,"query":query})
 
 
-# def banner_img(request):
     

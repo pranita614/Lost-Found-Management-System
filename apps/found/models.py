@@ -9,6 +9,7 @@ class Item(models.Model):
     item_name = models.CharField( max_length=50)
     foundAt = models.CharField(max_length=200)
     image=models.ImageField(upload_to="found_items/")
+    claim_raised= models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.item_name} "
